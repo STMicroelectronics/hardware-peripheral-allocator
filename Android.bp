@@ -10,6 +10,10 @@
 //
 //#############################################################################
 
+package {
+    default_applicable_licenses: ["proprietary_graphics_license"],
+}
+
 cc_defaults {
     name: "gralloc_vivante_defaults",
 

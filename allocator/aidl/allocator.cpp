@@ -273,16 +273,22 @@ ndk::ScopedAStatus VivanteAllocator::allocate2(
         return ToBinderStatus(AllocationError::UNSUPPORTED);
     }
 
-    /* check additionalOptions */
+    /* check additionalOptions and apply the requested dataspace */
     for (const auto& option : descriptor.additionalOptions) {
         if (option.name != STANDARD_METADATA_DATASPACE) {
             ALOGE("Option name is not Dataspace");
             return ToBinderStatus(AllocationError::UNSUPPORTED);
         }
+        if (option.value < INT32_MIN || option.value > INT32_MAX) {
+            ALOGE("Dataspace option value (%ld) out of range", static_cast<long>(option.value));
+            return ToBinderStatus(AllocationError::UNSUPPORTED);
+        }
+        bufferDescriptor.dataspace =
+                static_cast<aidl::android::hardware::graphics::common::Dataspace>(option.value);
     }
 
     if(allocate_common(bufferDescriptor, count, result)) {
-        ALOGI("Allocate2 done width=%d, height=%d, layerCount=%d, format=%d, usage=%lu, reservedSized=%lu",
+        ALOGV("Allocate2 done width=%d, height=%d, layerCount=%d, format=%d, usage=%lu, reservedSized=%lu",
               mapperV4Descriptor.width, mapperV4Descriptor.height,
               mapperV4Descriptor.layerCount, mapperV4Descriptor.format,
               mapperV4Descriptor.usage, mapperV4Descriptor.reservedSize);

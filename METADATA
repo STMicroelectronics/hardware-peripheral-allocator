@@ -1,0 +1,8 @@
+name: "hardware-gralloc"
+description: "STMicroelectronics gralloc allocator and mapper HAL implementation (Vivante)."
+third_party {
+  homepage: "https://www.st.com/"
+  version: "v6.2.1"
+  last_upgrade_date { year: 2026 month: 10 day: 30 }
+  license_type: BY_EXCEPTION_ONLY
+}

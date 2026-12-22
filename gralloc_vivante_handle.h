@@ -93,12 +93,14 @@ static inline int gralloc_handle_validate_taged(buffer_handle_t handle,
         return -EINVAL;
     }
 
-    if (hnd && (hnd->nativeHandle.version != sizeof(hnd->nativeHandle) ||
-                hnd->magic != GRALLOC_PRIVATE_HANDLE_MAGIC)) {
-        ALOGE("%s(%d): invalid handle: version=%d, numInts=%d, numFds=%d, magic=%x",
+    const int numFds = hnd->nativeHandle.numFds;
+    if (hnd->nativeHandle.version != sizeof(hnd->nativeHandle) ||
+            (numFds != 1 && numFds != 2) ||
+            hnd->nativeHandle.numInts != GRALLOC_PRIVATE_HANDLE_NUM_INTS + 1 - numFds ||
+            hnd->magic != GRALLOC_PRIVATE_HANDLE_MAGIC) {
+        ALOGE("%s(%d): invalid handle: version=%d, numInts=%d, numFds=%d",
               func, line,
-              hnd->nativeHandle.version, hnd->nativeHandle.numInts,
-              hnd->nativeHandle.numFds, hnd->magic);
+              hnd->nativeHandle.version, hnd->nativeHandle.numInts, numFds);
         return -EINVAL;
     }
     return 0;
@@ -185,15 +187,13 @@ static inline int32_t gralloc_handle_data_owner(buffer_handle_t handle)
     return ((gralloc_handle_t *)handle)->pid;
 }
 
-/* get data, ie the bo. */
-static inline void * gralloc_handle_data(buffer_handle_t handle)
+static inline void *gralloc_handle_data(buffer_handle_t handle)
 {
     return (void *)(uintptr_t)((gralloc_handle_t *)handle)->data;
 }
 
-/* set data along with owner. */
-static inline void gralloc_handle_set_data(buffer_handle_t handle,
-                        void *data, int data_owner)
+/* Preserve the legacy EGL/Vulkan view; HAL operations use the registry. */
+static inline void gralloc_handle_set_data(buffer_handle_t handle, void *data, int data_owner)
 {
     gralloc_handle_t * hnd = (gralloc_handle_t *)handle;
     hnd->data = (uintptr_t)data;
